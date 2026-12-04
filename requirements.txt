@@ -1,0 +1,6 @@
+numpy
+matplotlib
+pyyaml
+ortools
+jinja2
+pytest

@@ -1,0 +1,252 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[spanish,es-tabla,es-nodecimaldot]{babel}
+\usepackage[margin=2cm]{geometry}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{siunitx}
+\sisetup{output-decimal-marker={,}, group-separator={.}}
+\usepackage{xcolor}
+\usepackage{verbatim}
+\usepackage{float}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\newcommand{\aviso}[1]{\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\textbf{Atención:} #1}}}
+
+\title{Macetas de madera: diseño, compra y plan de corte}
+\author{Optimizador de macetas}
+\date{\today}
+
+\begin{document}
+\maketitle
+((* if ejemplo *))
+\aviso{El catálogo usado contiene \textbf{valores de ejemplo} (medidas y precios ficticios). Reemplazarlos con datos reales de la maderera en \texttt{(((cat.ruta)))} antes de comprar.}
+((* endif *))
+((* if not con_precio *))
+
+\aviso{El catálogo no tiene todos los precios cargados: el ``costo'' se reemplazó por el \textbf{volumen de madera comprada} (dm³).}
+((* endif *))
+
+\tableofcontents
+
+\section{Resumen}
+Variante recomendada para (((cfg.n_macetas))) macetas: \textbf{(((rec.desc)))}.
+
+\begin{table}[H]\centering
+\begin{tabular}{lrrr}
+\toprule
+Medida exterior (sin patas) & Objetivo (mm) & Final (mm) & Desvío (mm)\\
+\midrule
+Largo & (((obj.largo))) $\pm$ (((tol.largo))) & (((rec.md.largo))) & (((rec.dL)))\\
+Ancho & (((obj.ancho))) $\pm$ (((tol.ancho))) & (((rec.md.ancho))) & (((rec.dW)))\\
+Alto  & (((obj.alto))) $\pm$ (((tol.alto)))   & (((rec.md.alto)))  & (((rec.dH)))\\
+\bottomrule
+\end{tabular}
+\caption{Medidas finales de la variante recomendada.}
+\end{table}
+
+\begin{itemize}
+\item \textbf{Costo total} ((( 'de madera' if con_precio else '(volumen)' ))): (((rec.costo)))((* if cfg.cortes.costo_por_corte *)) (incluye cortes)((* endif *)).
+\item \textbf{Desperdicio}: (((rec.desp))) \% del volumen comprado.
+\item \textbf{Altura total con patas}: (((rec.md.altura_total))) mm. Interior útil: (((rec.md.largo_int))) × (((rec.md.ancho_int))) mm, profundidad de tierra (((rec.md.profundidad_tierra))) mm, \textbf{(((rec.lit))) litros} de tierra por maceta.
+\item \textbf{Verificación estructural orientativa}: base (((rec.est.base_ok))), pared larga (((rec.est.par_ok))).
+\end{itemize}
+
+\textbf{Comprar} (para las (((cfg.n_macetas))) macetas):
+\begin{table}[H]\centering
+\begin{tabular}{llrrr}
+\toprule
+Tipo & Sección (real mm) & Largo (mm) & Cantidad & Subtotal\\
+\midrule
+((* for c in rec.compras *))
+(((c.tipo))) & (((c.seccion))) ({}(((c.real)))) & (((c.largo))) & (((c.cant))) & (((c.sub)))\\
+((* endfor *))
+\midrule
+\multicolumn{4}{l}{Total} & (((rec.costo)))\\
+\bottomrule
+\end{tabular}
+\caption{Lista de compra de la variante recomendada.}
+\end{table}
+
+\subsection*{Alternativas}
+\begin{table}[H]\centering\small
+\begin{tabular}{p{2.4cm}p{6.4cm}rrrr}
+\toprule
+Criterio & Variante & L×A×H (mm) & Costo & Desp. \% & Desvío\\
+\midrule
+((* for a in alts *))
+(((a.et))) & (((a.desc))) & (((a.med))) & (((a.costo))) & (((a.desp))) & (((a.desv)))\\
+((* endfor *))
+\bottomrule
+\end{tabular}
+\caption{Variante recomendada y alternativas destacadas (desvío = $|\Delta L|+|\Delta A|+|\Delta H|$ en mm).}
+\end{table}
+
+\section{Supuestos y catálogo}
+((* if ejemplo *))
+\aviso{Valores de ejemplo: pino cepillado con medidas y precios aproximados, no cotizados.}
+((* endif *))
+
+\begin{table}[H]\centering\small
+\begin{tabular}{llrlll}
+\toprule
+Tipo & Nominal & Real (mm) & Largos (mm) & Modo de precio & Precio\\
+\midrule
+((* for c in catalogo *))
+(((c.tipo))) & (((c.nombre))) & (((c.real))) & (((c.largos))) & (((c.modo))) & (((c.precio)))\\
+((* endfor *))
+\bottomrule
+\end{tabular}
+\caption{Catálogo usado (\texttt{(((cat.ruta)))}).}
+\end{table}
+
+\subsection*{Parámetros de la corrida}
+\begin{itemize}
+\item Macetas: (((cfg.n_macetas))). Elevación de paredes: (((cfg.elevacion))) mm. Retiro superior de postes: (((cfg.retiro_superior))) mm.
+\item Kerf: (((cfg.kerf))) mm por corte. Despunte: (((cfg.despunte))) mm en cada extremo de cada barra comprada (el despunte incluye el kerf de su propio corte). Capacidad de una barra de largo $L_s$ con $m$ piezas: $\sum \ell_i + (m-1)\,k + 2d \le L_s$.
+\item Costo por corte: (((cfg.cortes.costo_por_corte))); minimizar cortes: ((( 'sí' if cfg.cortes.minimizar_cortes else 'no' ))). Se cuenta 1 corte de escuadrado más 1 por pieza en cada barra.
+\item Pie cuadrado: se calcula con la medida \emph{nominal}: $\text{pie}^2 = e\,[\text{pulg}] \times a\,[\text{pulg}] / 12 \times \ell\,[\text{pies}]$, con $\ell$ = largo comprado / 304,8 mm. Ejemplo: una tabla 1x6 de 3660 mm son $1\times6/12\times 12{,}01 = 6{,}00$ pie².
+\item Pesos del puntaje: desvío (((cfg.pesos.desvio))), costo (((cfg.pesos.costo))), desperdicio (((cfg.pesos.desperdicio))); penalización si la verificación estructural da advertencia: (((cfg.pesos.penalizacion_advertencia))). Cada término se normaliza entre el mínimo y el máximo de todas las variantes factibles. El desvío normalizado es $\frac13\sum |\Delta_i|/\text{tol}_i$.
+\end{itemize}
+
+\subsection*{Decisiones de modelado}
+\begin{itemize}
+\item Ejes: $x$ a lo largo, $y$ a lo ancho, $z$ vertical desde el piso. Todas las piezas son prismas alineados; el despiece, el plan de corte y las figuras salen del mismo modelo.
+\item El alto de la pared es $n$ × ancho real de tabla, sin separación entre tablas. Solo se consideran las combinaciones cuyo alto cae dentro de la tolerancia.
+\item Los postes de esquina y los intermedios van del piso al borde superior (menos el retiro) y funcionan como patas. Los travesaños son del mismo listón que los postes y van al ras del borde inferior de las paredes; la base apoya sobre ellos.
+\item Base: se elige el menor número de tablas $k$ tal que las juntas entre tablas queden en [(((cfg.variantes.separacion_base_min))), (((cfg.variantes.separacion_base_max)))] mm y las juntas contra las paredes no superen la separación entre tablas. No se aserran tablas a lo ancho: si no hay solución, se descarta la combinación.
+\item Base longitudinal: lleva travesaños de cabecera contra las paredes cortas y el mínimo número de travesaños transversales intermedios (al menos 1) que cumple la flecha L/200 de las tablas.
+\item Las tablas de base que chocan con postes llevan un rebaje (operación de corte, sin material extra).
+\item Profundidad de tierra = alto de pared $-$ lado del travesaño $-$ espesor de base. El volumen descuenta los postes.
+\item Para variar largo y ancho se usa una grilla de (((cfg.variantes.paso_grilla))) mm dentro de la tolerancia, más los \emph{puntos de quiebre} en los que un tipo de pieza entra justo $m$ veces en un largo comercial.
+\item Para que el top-K sea diverso se toma a lo sumo una variante (la de mejor puntaje) por configuración constructiva. Las alternativas destacadas (más barata, más fiel, menos desperdicio) se buscan entre todas las variantes factibles y también se optimizan con CP-SAT.
+\end{itemize}
+
+\section{Ranking de variantes}
+Se evaluaron (((n_variantes))) combinaciones; (((n_factibles))) son factibles y quedan dentro de la tolerancia. Todas se filtraron con un plan de corte \emph{first-fit decreasing}. Las mejores se reoptimizaron con CP-SAT (cutting stock 1D exacto, piezas de todas las macetas juntas por sección, con varios largos comerciales). De (((n_sec))) problemas por sección, (((n_opt))) llegaron al óptimo probado; la mayor brecha de costo informada es (((max_gap))) \%.
+
+{\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{longtable}{rllllcrrrrrcr}
+\toprule
+\# & Pared & Esq. & Base & Listón & PI & L×A×H & Costo & Desp.\% & Desvío & Litros & Estr. & Puntaje\\
+\midrule
+\endhead
+((* for f in ranking *))
+(((f.n))) & (((f.pared))) & (((f.esq))) & (((f.base))) & (((f.liston))) & (((f.pi))) & (((f.med))) & (((f.costo))) & (((f.desp))) & (((f.desv))) & (((f.lit))) & (((f.est))) & (((f.punt)))\\
+((* endfor *))
+\bottomrule
+\caption{Ranking final (CP-SAT). Base: T = transversal, L = longitudinal. PI = postes intermedios. Desvío en mm. Menor puntaje es mejor.}
+\end{longtable}
+}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.85\linewidth]{(((pareto_img|raw)))}
+\caption{Costo vs. desvío de todas las variantes factibles y frente de Pareto ({}(((n_pareto))) puntos). Costos de FFD, salvo las variantes reoptimizadas con CP-SAT, que muestran su costo final. Si dos criterios eligen la misma variante, los marcadores se superponen.}
+\end{figure}
+
+((* for t in top3 *))
+\clearpage
+\section{Variante (((t.idx)))}
+\textbf{(((t.desc)))}\par
+Medidas exteriores (((t.md.largo))) × (((t.md.ancho))) × (((t.md.alto))) mm (desvíos (((t.dL))), (((t.dW))), (((t.dH))) mm); altura total con patas (((t.md.altura_total))) mm. Interior (((t.md.largo_int))) × (((t.md.ancho_int))) mm, tierra (((t.md.profundidad_tierra))) mm, \textbf{(((t.lit))) litros} por maceta. Base: (((t.base.k))) tablas (((t.v.sec_base))) (((t.v.orient_base)))es, separación (((t.base.s))) mm((* if t.base.ntt *)), (((t.base.ntt))) travesaño(s) transversal(es) intermedio(s)((* endif *)). Costo (((t.costo))), desperdicio (((t.desp))) \%, (((t.barras))) barras, (((t.cortes))) cortes. Puntaje (((t.puntaje))).
+
+\begin{figure}[H]\centering
+\begin{minipage}{0.49\linewidth}\centering\includegraphics[width=\linewidth]{(((t.img.iso|raw)))}\\ \small Isométrica\end{minipage}\hfill
+\begin{minipage}{0.49\linewidth}\centering\includegraphics[width=\linewidth]{(((t.img.exp|raw)))}\\ \small Explosionada\end{minipage}
+\caption{Variante (((t.idx))): vistas 3D (colores por rol).}
+\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{(((t.img.vistas|raw)))}
+\caption{Variante (((t.idx))): vistas frontal, lateral y superior (mm).}
+\end{figure}
+
+\subsection{Despiece}
+\begin{table}[H]\centering\small
+\begin{tabular}{llllrrrl}
+\toprule
+Código & Pieza & Sección & & Largo (mm) & Por maceta & Total & Rebaje\\
+\midrule
+((* for d in t.despiece *))
+(((d.codigo))) & (((d.nombre))) & (((d.seccion))) & & (((d.largo))) & (((d.cant))) & (((d.total))) & (((d.rebajes)))\\
+((* endfor *))
+\bottomrule
+\end{tabular}
+\caption{Despiece de la variante (((t.idx))).}
+\end{table}
+
+\subsection{Lista de compra}
+\begin{table}[H]\centering\small
+\begin{tabular}{llrrrrr}
+\toprule
+Tipo & Sección & Largo (mm) & Cant. & pie² & Precio unit. & Subtotal\\
+\midrule
+((* for c in t.compras *))
+(((c.tipo))) & (((c.seccion))) ({}(((c.real)))) & (((c.largo))) & (((c.cant))) & (((c.pie2))) & (((c.unit))) & (((c.sub)))\\
+((* endfor *))
+\midrule
+\multicolumn{6}{l}{Total} & (((t.costo)))\\
+\bottomrule
+\end{tabular}
+\caption{Compra para (((cfg.n_macetas))) macetas, variante (((t.idx))).}
+\end{table}
+
+\subsection{Plan de corte}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{(((t.img.corte|raw)))}
+\caption{Plan de corte de la variante (((t.idx))). Rótulo: maceta-código de pieza y largo en mm.}
+\end{figure}
+
+((* if t.solver *))
+Resultado de CP-SAT por sección: ((* for s in t.solver *))(((s.seccion))): (((s.estado)))((* if s.gap *)) (brecha (((s.gap))))((* endif *))((* if not loop.last *)); ((* endif *))((* endfor *)).
+((* endif *))
+
+{\small
+\begin{longtable}{rllp{7.5cm}r}
+\toprule
+\# & Sección & Largo & Cortes en orden: largo mm (pieza) & Sobra (mm)\\
+\midrule
+\endhead
+((* for p in t.pedido *))
+(((p.n))) & (((p.seccion))) & (((p.largo))) & (((p.cortes))) & (((p.sobra)))\\
+((* endfor *))
+\bottomrule
+\caption{Pedido a la maderera, variante (((t.idx))). En cada barra: escuadrar un extremo ({}(((cfg.despunte))) mm) y cortar las piezas en el orden indicado.}
+\end{longtable}
+}
+
+\subsection{Verificación estructural orientativa}
+Supuestos: tierra húmeda $\rho = (((cfg.estructura.densidad_tierra)))$ kg/m³, $E = (((cfg.estructura.modulo_elastico_mpa)))$ MPa sin reducir por humedad ni fluencia, vigas simplemente apoyadas, límite de flecha L/(((cfg.estructura.limite_flecha))). Cada tabla de pared trabaja sola, sin colaboración con las otras, con la resultante de la presión hidrostática triangular que le toca a su franja de altura (se informa la más exigida). \textbf{No es un cálculo de diseño.}
+
+\begin{table}[H]\centering\small
+\begin{tabular}{lrrrrl}
+\toprule
+Elemento & Luz (mm) & Carga (N/m) & Flecha (mm) & Límite (mm) & Estado\\
+\midrule
+Tabla de base & (((t.est.base_luz))) & (((t.est.base_q))) & (((t.est.base_f))) & (((t.est.base_lim))) & (((t.est.base_ok)))\\
+Pared larga (tabla (((t.est.par_tabla)))) & (((t.est.par_luz))) & (((t.est.par_q))) & (((t.est.par_f))) & (((t.est.par_lim))) & (((t.est.par_ok)))\\
+\bottomrule
+\end{tabular}
+\caption{Flechas estimadas, variante (((t.idx))).}
+\end{table}
+
+\subsection{Notas de armado}
+\begin{enumerate}
+((* for n in t.notas *))
+\item (((n)))
+((* endfor *))
+\end{enumerate}
+((* endfor *))
+
+\clearpage
+\appendix
+\section{Configuración usada (\texttt{config.yaml})}
+{\small\verbatiminput{(((config_texto|raw)))}}
+
+\end{document}

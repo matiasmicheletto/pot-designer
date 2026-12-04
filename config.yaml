@@ -1,0 +1,53 @@
+# Configuración del optimizador de macetas. Medidas en mm.
+n_macetas: 2
+
+# Medidas exteriores objetivo de la caja (sin patas)
+objetivo:
+  largo: 900
+  ancho: 300
+  alto: 300
+
+# Tolerancias (+/- mm)
+tolerancias:
+  largo: 50
+  ancho: 30
+  alto: 30
+
+elevacion: 100          # borde inferior de las paredes respecto del piso
+retiro_superior: 0      # cuanto quedan los postes por debajo del borde superior
+
+kerf: 3                 # perdida por corte de sierra
+despunte: 10            # descarte en cada extremo de cada tabla o liston comprado
+
+cortes:
+  costo_por_corte: 0    # si los hace la maderera
+  minimizar_cortes: false
+
+# Pesos de la funcion objetivo (cada termino se normaliza a [0, 1])
+pesos:
+  desvio: 1.0
+  costo: 1.0
+  desperdicio: 0.3
+  penalizacion_advertencia: 0.5   # se suma si la verificacion estructural da advertencia
+
+variantes:
+  n_tablas_pared: [1, 2, 3, 4]
+  esquinas: [a, b]                # a: largas cubren a las cortas; b: al reves
+  orientaciones_base: [transversal, longitudinal]
+  postes_intermedios: [0, 1]
+  paso_grilla: 5
+  separacion_base_min: 5
+  separacion_base_max: 15
+
+optimizacion:
+  top_k: 15
+  timeout_s: 5            # por seccion, en CP-SAT
+  workers: 8
+
+estructura:
+  densidad_tierra: 1200   # kg/m3, tierra humeda
+  modulo_elastico_mpa: 9000
+  limite_flecha: 200      # L/200
+
+catalogo: data/catalogo.csv
+salida: out

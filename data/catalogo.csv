@@ -1,0 +1,13 @@
+# EJEMPLO – reemplazar con datos de la maderera
+# Pino cepillado. Precios ficticios en ARS por pie cuadrado (pie2 nominal: 1" x 12" x 1 pie).
+# precio_modo: unidad (precio por pieza) | pie2 (por pie cuadrado nominal) | metro (por metro lineal).
+# Dejar 'precio' vacío para optimizar por volumen de madera comprada.
+tipo,nombre_nominal,espesor_real_mm,ancho_real_mm,largos_mm,precio_modo,precio
+tabla,1x4,19,95,3050;3660;4270,pie2,2500
+tabla,1x5,19,120,3050;3660;4270,pie2,2500
+tabla,1x6,19,140,3050;3660;4270,pie2,2500
+tabla,1x8,19,190,3050;3660;4270,pie2,2600
+tabla,1x10,19,240,3050;3660;4270,pie2,2800
+tabla,1x12,19,290,3050;3660;4270,pie2,3000
+liston,1.5x1.5,33,33,3050;3660;4270,pie2,2700
+liston,2x2,45,45,3050;3660;4270,pie2,2700

@@ -1,0 +1,53 @@
+# --- Entornos virtuales ---
+venv/
+.venv/
+env/
+ENV/
+
+# --- Python: bytecode, caches y empaquetado ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# --- Resultados generados (se regeneran con `python -m macetas run`) ---
+out/
+
+# --- LaTeX: auxiliares de compilación ---
+*.aux
+*.log
+*.fls
+*.fdb_latexmk
+*.out
+*.toc
+*.lof
+*.lot
+*.synctex.gz
+*.synctex(busy)
+*.bbl
+*.blg
+*.bcf
+*.run.xml
+*.nav
+*.snm
+*.xdv
+
+# --- Editores y sistema ---
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+.dropbox
+.dropbox.attr
+
+# --- Claude Code: configuración local ---
+.claude/settings.local.json
